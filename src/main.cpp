@@ -2,13 +2,19 @@
 #include <memory>
 
 #include "player.hpp"
+#include "playerType.hpp"
 #include "warrior.hpp"
 #include "mage.hpp"
 #include "paladin.hpp"
 #include "evil.hpp"
-#include "playerType.hpp"
 #include "menu.hpp"
 #include "gameState.hpp"
+
+#include <SFML/Graphics.hpp>
+#include <SFML/Window.hpp>
+#include <SFML/System.hpp>
+#include <imgui.h>
+#include <imgui-SFML.h>
 
 using namespace std;
 
@@ -16,92 +22,117 @@ unique_ptr<Player> player;
 
 int main()
 {
-    setlocale(LC_ALL, "Rus");
-
     player = make_unique<Player>();
 
-    Menu characterCreationMenu;
-    Menu mainMenu;
-    Menu storyMenu;
-    Menu characterInfoMenu;
-    Menu exitMenu;
+    int selectedClass = 0;
+    const char *classNames[] = {
+        "Warrior",
+        "Mage",
+        "Paladin"};
+    const PlayerType playerTypes[] = {
+        PlayerType::Warrior,
+        PlayerType::Mage,
+        PlayerType::Paladin};
 
-    // Main Menu
-    mainMenu.AddText("Добро пожаловать в игру!");
-    mainMenu.AddLine("История", []() {
-        SetGameState(GameState::Story);
-    });
-    mainMenu.AddLine("Создать персонажа", []() {
-        SetGameState(GameState::CharacterCreation);
-    });
-    mainMenu.AddLine("Информация о персонаже", []() {
-        SetGameState(GameState::CharacterInfo);
-    });
-    mainMenu.AddLine("Выйти", []() {
-        SetGameState(GameState::Exit);
-    });
+    sf::RenderWindow window(sf::VideoMode({1280, 720}), "Game Window");
+    window.setFramerateLimit(60);
 
-    // Character Creation
-    characterCreationMenu.AddText("Выберите класс персонажа:");
-    characterCreationMenu.AddLine("Воин", []() {
-        player->Create<Warrior>();
-        SetGameState(GameState::MainMenu);
-    });
-    characterCreationMenu.AddLine("Волшебник", []() {
-        player->Create<Mage>();
-        SetGameState(GameState::MainMenu);
-    });
-    characterCreationMenu.AddLine("Паладин", []() {
-        player->Create<Paladin>();
-        SetGameState(GameState::MainMenu);
-    });
-    characterCreationMenu.AddLine("Назад", []() {
-        SetGameState(GameState::MainMenu);
-    });
-    
-    // Story Menu
-    storyMenu.AddText("Путник продолжил свой путь и наткнулся на нового врага...");
-    storyMenu.AddLine("В главное меню", []() {
-        SetGameState(GameState::MainMenu);
-    });
-
-    // Character Info Menu
-    characterInfoMenu.AddLine("Информация о персонаже", []() {
-        player->GetInfo();
-    });
-    characterInfoMenu.AddLine("Назад", []() {
-        SetGameState(GameState::MainMenu);
-    });
-
-    // Exit Menu
-    exitMenu.AddLine("Выйти из игры", []() {
-        SetGameState(GameState::Exit);
-    });
-
-    cout << "Присядь путник у костра и расскажи, кто ты: " << endl;
-
-    SetGameState(GameState::MainMenu);
-
-    while (GetGameState() != GameState::Exit)
+    if (!ImGui::SFML::Init(window))
     {
+        return 1;
+    }
+
+    ImGui::GetIO().FontGlobalScale = 2.0f;
+    ImGui::GetStyle().ScaleAllSizes(2.0f);
+
+    sf::Clock clock;
+
+    while (window.isOpen() && GetGameState() != GameState::Exit)
+    {
+        while (const auto event = window.pollEvent())
+        {
+            ImGui::SFML::ProcessEvent(window, *event);
+
+            if (event->is<sf::Event::Closed>())
+            {
+                SetGameState(GameState::Exit);
+                break;
+            }
+        }
+        if (GetGameState() == GameState::Exit)
+        {
+            break;
+        }
+
+        ImGui::SFML::Update(window, clock.restart());
+
+        window.clear(sf::Color(0, 0, 0));
+
         switch (GetGameState())
         {
-            case GameState::MainMenu:
-                mainMenu.Show();
-                break;
-            case GameState::CharacterCreation:
-                characterCreationMenu.Show();
-                break;
-            case GameState::Story:
-                storyMenu.Show();
-                break;
-            case GameState::CharacterInfo:
-                characterInfoMenu.Show();
-                break;
-            default:
-                break;
+        case GameState::MainMenu:
+        {
+            ImGui::Begin("Main Menu");
+            ImGui::Text("Agrarnii");
+            ImGui::Separator();
+
+            if (ImGui::Button("Create"))
+            {
+                SetGameState(GameState::CharacterCreation);
+            }
+            if (ImGui::Button("Story"))
+            {
+                SetGameState(GameState::Story);
+            }
+            if (ImGui::Button("Character Info"))
+            {
+                SetGameState(GameState::CharacterInfo);
+            }
+            if (ImGui::Button("Exit"))
+            {
+                SetGameState(GameState::Exit);
+            }
+
+            ImGui::End();
+            break;
         }
+        case GameState::Story:
+            break;
+        case GameState::CharacterCreation:
+            ImGui::Begin("Character Creation");
+            ImGui::Text("Select your class:");
+            ImGui::Separator();
+            ImGui::Combo("Class", &selectedClass, classNames, IM_ARRAYSIZE(classNames));
+            if (ImGui::Button("Create Character"))
+            {
+                switch (playerTypes[selectedClass])
+                {
+                case PlayerType::Warrior:
+                    player->Create<Warrior>();
+                    break;
+                case PlayerType::Mage:
+                    player->Create<Mage>();
+                    break;
+                case PlayerType::Paladin:
+                    player->Create<Paladin>();
+                    break;
+                }
+
+                SetGameState(GameState::MainMenu);
+            }
+            ImGui::End();
+            break;
+        case GameState::CharacterInfo:
+            break;
+        default:
+            break;
+        }
+
+        ImGui::SFML::Render(window);
+        window.display();
     }
+
+    ImGui::SFML::Shutdown();
 
     return 0;
 }
