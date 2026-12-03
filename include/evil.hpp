@@ -11,5 +11,8 @@ public:
     Evil(std::string name, float damageMultiplyer);
     Evil(std::string name, float damageMultiplyer, float health);
     Evil(std::string name, float damageMultiplyer, float health, unsigned int armor);
+    std::string GetType() const {
+        return "Evil";
+    }
     ~Evil() override;
 };

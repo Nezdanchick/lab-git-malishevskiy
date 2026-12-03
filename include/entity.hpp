@@ -1,11 +1,11 @@
 #pragma once
 
 #include <string>
+#include "iSaveable.hpp"
 
-class Entity
+class Entity : public ISaveable
 {
 protected:
-    std::string type{"Entity"};
     std::string name{"Entity"};
     float health{100};
     float baseDamage{1};
@@ -30,6 +30,6 @@ public:
 
     virtual void GetInfo();
     virtual void LevelUp();
-    virtual void LevelRecalulate();
+    virtual void LevelRecalculate();
     virtual ~Entity() = default;
 };

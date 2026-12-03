@@ -5,7 +5,6 @@ using namespace std;
 
 Warrior::Warrior()
 {
-    type = "Воин";
     name = "Воин";
     baseDamage = 10;
     health = 150;
@@ -17,7 +16,7 @@ Weapon *Warrior::GetWeapon()
     return &weapon;
 }
 
-void Warrior::LevelRecalulate()
+void Warrior::LevelRecalculate()
 {
     damageMultiplyer += 0.1 + strength * 0.01;
     health += (1 + level * 0.1) + strength * 0.8;

@@ -21,6 +21,11 @@ public:
         }
     }
 
+    void SetCharacter(Entity* character)
+    {
+        this->character.reset(character);
+    }
+
     template <typename T>
     T* GetCharacter()
     {

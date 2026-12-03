@@ -14,9 +14,12 @@ private:
 
 public:
     Paladin();
+    std::string GetType() const {
+        return "Paladin";
+    }
     Weapon *GetWeapon();
     Spell *GetSpell();
-    void LevelRecalulate() override;
+    void LevelRecalculate() override;
     void GetInfo() override;
     void LevelUp() override;
     ~Paladin() override;

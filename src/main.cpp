@@ -1,5 +1,6 @@
 #include <iostream>
 #include <memory>
+#include <fstream>
 
 #include "player.hpp"
 #include "playerType.hpp"
@@ -9,6 +10,7 @@
 #include "evil.hpp"
 #include "menu.hpp"
 #include "gameState.hpp"
+#include "saveManager.hpp"
 
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
@@ -22,6 +24,12 @@ unique_ptr<Player> player;
 
 int main()
 {
+    SaveManager saveManager;
+    saveManager.RegisterType<Warrior>("Warrior");
+    saveManager.RegisterType<Mage>("Mage");
+    saveManager.RegisterType<Paladin>("Paladin");
+    saveManager.RegisterType<Evil>("Evil");
+
     player = make_unique<Player>();
 
     int selectedClass = 0;
@@ -88,6 +96,17 @@ int main()
             {
                 SetGameState(GameState::CharacterInfo);
             }
+            if (ImGui::Button("Load"))
+            {
+                auto loaded = saveManager.Load();
+                if (!loaded.empty())
+                {
+                    Entity *character = dynamic_cast<Entity *>(loaded[0]);
+                    player->SetCharacter(character);
+                    saveManager.Clear();
+                    saveManager.Add(character);
+                }
+            }
             if (ImGui::Button("Exit"))
             {
                 SetGameState(GameState::Exit);
@@ -118,6 +137,10 @@ int main()
                     break;
                 }
 
+                saveManager.Clear();
+                saveManager.Add(player->GetCharacter<Entity>());
+                saveManager.Save();
+
                 SetGameState(GameState::MainMenu);
             }
             ImGui::End();
@@ -132,6 +155,7 @@ int main()
         window.display();
     }
 
+    saveManager.Save();
     ImGui::SFML::Shutdown();
 
     return 0;

@@ -11,8 +11,11 @@ private:
 
 public:
     Warrior();
+    std::string GetType() const {
+        return "Warrior";
+    }
     Weapon *GetWeapon();
-    void LevelRecalulate() override;
+    void LevelRecalculate() override;
     void GetInfo() override;
     void LevelUp() override;
     ~Warrior() override;

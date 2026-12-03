@@ -5,7 +5,6 @@ using namespace std;
 
 Evil::Evil()
 {
-    type = "Злодей";
     name = "Злодей";
     health = 10;
     baseDamage = 2;

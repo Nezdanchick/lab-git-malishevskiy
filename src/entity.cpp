@@ -19,13 +19,13 @@ Entity *Entity::SetNameConsole()
 Entity *Entity::SetLevel(unsigned int level)
 {
     this->level = level;
-    LevelRecalulate();
+    LevelRecalculate();
     return this;
 }
 
 void Entity::GetInfo()
 {
-    cout << "Тип: " << type << endl;
+    cout << "Тип: " << GetType() << endl;
     cout << "Имя: " << name << endl;
     cout << "Уровень: " << level << endl;
     cout << "Здоровье: " << health << endl;
@@ -37,10 +37,10 @@ void Entity::LevelUp()
 {
     cout << "Уровень " << name << " увеличен! " << level << " -> " << level + 1 << endl;
     level++;
-    LevelRecalulate();
+    LevelRecalculate();
 }
 
-void Entity::LevelRecalulate()
+void Entity::LevelRecalculate()
 {
     damageMultiplyer += 0.1;
     health += (1 + level * 0.1);

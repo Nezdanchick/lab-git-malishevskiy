@@ -5,7 +5,6 @@ using namespace std;
 
 Paladin::Paladin()
 {
-    type = "Паладин";
     name = "Паладин";
     baseDamage = 8;
     health = 180;
@@ -22,7 +21,7 @@ Spell *Paladin::GetSpell()
     return &spell;
 }
 
-void Paladin::LevelRecalulate()
+void Paladin::LevelRecalculate()
 {
     damageMultiplyer += 0.1 + (strength * 0.01) + (intellect * 0.01);
     health += (1 + level * 0.1) + strength * 0.6;

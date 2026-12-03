@@ -11,8 +11,11 @@ private:
 
 public:
     Mage();
+    std::string GetType() const {
+        return "Mage";
+    }
     Spell *GetSpell();
-    void LevelRecalulate() override;
+    void LevelRecalculate() override;
     void GetInfo() override;
     void LevelUp() override;
     ~Mage() override;
